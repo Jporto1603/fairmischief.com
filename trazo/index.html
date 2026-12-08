@@ -2,57 +2,123 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#6C4CF5">
   <title>Trazo</title>
-  <meta name="claude:search" content="Trazo es un juego de estrategia territorial para móvil de Fair Mischief. Arrastras el dedo sobre una cuadrícula para dibujar trazos de tinta violeta, cierras zonas para conquistarlas y cortas los trazos coral de la IA. Fondo violeta, tablero crema y un dado que guiña; recuerda a juegos de papel y lápiz como puntos y cajas.">
+  <meta name="claude:search" content="Trazo es un juego de estrategia territorial para móvil de Fair Mischief. Dibujas trazos de tinta con el dedo para cerrar zonas y cortar los trazos de la IA, con campaña de 12 niveles, tintas especiales, reto diario, modo a dos jugadores y una tienda de demostración. Fondo violeta, papel crema y un dado que guiña; recuerda a juegos de papel y lápiz como puntos y cajas.">
+  <meta name="description" content="Trazo: draw lines, close areas, cut your rival. A fair, free strategy game by Fair Mischief.">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index--qX0a4wO.js"></script>
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trazo">
+  <script type="module" crossorigin src="./assets/index-DmkSU54O.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/dist-ZWQzrzai.js">
   <link rel="modulepreload" crossorigin href="./assets/definitions-BdWVgBTV.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-BWWcbPtJ.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-Bs76eM4I.css">
 </head>
 <body>
   <section id="menu" class="screen menu">
+    <div class="top"><button class="pill" id="soundBtn"></button></div>
     <img class="die" id="dieMark" alt="">
     <h1>Trazo</h1>
     <p class="tag" data-i18n="tagline"></p>
-    <fieldset class="seg" id="diff">
-      <legend data-i18n="difficulty"></legend>
-      <label><input type="radio" name="d" value="easy"><span data-i18n="easy"></span></label>
-      <label><input type="radio" name="d" value="normal"><span data-i18n="normal"></span></label>
-      <label><input type="radio" name="d" value="hard"><span data-i18n="hard"></span></label>
-    </fieldset>
-    <button class="btn pri" id="playBtn" data-i18n="play"></button>
-    <button class="btn ghost" id="rulesBtn" data-i18n="howTo"></button>
+    <button class="btn pri" id="campaignBtn" data-i18n="campaign"></button>
+    <button class="btn alt" id="dailyBtn" data-i18n="daily"></button>
+    <div class="quick">
+      <fieldset class="seg" id="diff">
+        <legend data-i18n="difficulty"></legend>
+        <label><input type="radio" name="d" value="easy"><span data-i18n="easy"></span></label>
+        <label><input type="radio" name="d" value="normal"><span data-i18n="normal"></span></label>
+        <label><input type="radio" name="d" value="hard"><span data-i18n="hard"></span></label>
+      </fieldset>
+      <button class="btn alt" id="quickBtn" data-i18n="play"></button>
+    </div>
+    <button class="btn ghost" id="duoBtn" data-i18n="duo"></button>
+    <div class="row">
+      <button class="pill" id="shopBtn" data-i18n="shop"></button>
+      <button class="pill" id="rulesBtn" data-i18n="howTo"></button>
+      <button class="pill" id="installBtn" data-i18n="install"></button>
+    </div>
     <p class="record" id="record"></p>
     <footer><img id="studioMark" alt=""><span data-i18n="credit"></span></footer>
+  </section>
+
+  <section id="levels" class="screen" hidden>
+    <div class="head"><button class="icon back" data-i18n-aria="back">‹</button><h2 data-i18n="campaign"></h2><span class="stars" id="starTotal"></span></div>
+    <div id="chapters" class="chapters"></div>
+  </section>
+
+  <section id="dailyScreen" class="screen center" hidden>
+    <div class="head"><button class="icon back" data-i18n-aria="back">‹</button><h2 data-i18n="dailyTitle"></h2><span id="dailyDate" class="stars"></span></div>
+    <img class="die" id="dieDaily" alt="">
+    <p class="lead" id="dailyLead"></p>
+    <p class="big" id="dailyBest"></p>
+    <div id="dailyBtns" class="stack"></div>
+  </section>
+
+  <section id="shop" class="screen" hidden>
+    <div class="head"><button class="icon back" data-i18n-aria="back">‹</button><h2 data-i18n="shop"></h2><span></span></div>
+    <p class="lead" data-i18n="shopLead"></p>
+    <div class="cards">
+      <article class="card"><h3 data-i18n="noAdsTitle"></h3><p data-i18n="noAdsText"></p><button class="btn pri sm" id="buyNoAds"></button></article>
+      <article class="card"><h3 data-i18n="papersTitle"></h3><p data-i18n="papersText"></p><button class="btn pri sm" id="buyPapers"></button></article>
+    </div>
+    <h3 class="sub" data-i18n="papers"></h3>
+    <div class="papers" id="papers"></div>
+    <p class="note" data-i18n="demoNote"></p>
+    <button class="pill center-self" id="restoreBtn" data-i18n="restore"></button>
   </section>
 
   <section id="game" class="screen game" hidden>
     <div class="bar">
       <button class="icon" id="backBtn" data-i18n-aria="menu">‹</button>
-      <div class="chip me" id="chipMe"><b id="scoreMe">0</b><span data-i18n="you"></span></div>
+      <div class="chip me" id="chipMe"><b id="scoreMe">0</b><span id="nameMe"></span></div>
       <div class="mid"><div class="drops" id="drops"></div><small id="turn"></small></div>
-      <div class="chip ai" id="chipAi"><span data-i18n="ai"></span><b id="scoreAi">0</b></div>
+      <div class="chip ai" id="chipAi"><span id="nameAi"></span><b id="scoreAi">0</b></div>
     </div>
+    <p class="hint" id="hint" hidden></p>
     <div class="board" id="boardWrap">
       <canvas id="board" data-i18n-aria="board"></canvas>
       <div class="result" id="result" hidden>
         <img class="die" id="dieResult" alt="">
         <h2 id="resTitle"></h2>
         <p id="resScore"></p>
-        <button class="btn pri" id="againBtn" data-i18n="again"></button>
-        <button class="btn ghost dark" id="menuBtn" data-i18n="menu"></button>
+        <p class="resstars" id="resStars"></p>
+        <div class="stack" id="resBtns"></div>
       </div>
     </div>
+    <div class="inks" id="inks"></div>
     <p class="msg" id="msg" aria-live="polite"></p>
   </section>
 
   <dialog id="rules">
     <h2 data-i18n="howTo"></h2>
-    <ol><li data-i18n="rule1"></li><li data-i18n="rule2"></li><li data-i18n="rule3"></li><li data-i18n="rule4"></li></ol>
-    <button class="btn pri" id="closeRules" data-i18n="gotIt"></button>
+    <ol><li data-i18n="rule1"></li><li data-i18n="rule2"></li><li data-i18n="rule3"></li><li data-i18n="rule4"></li><li data-i18n="rule5"></li></ol>
+    <button class="btn pri wide" data-close data-i18n="gotIt"></button>
+  </dialog>
+  <dialog id="adDlg">
+    <p class="badge" data-i18n="adTitle"></p>
+    <img class="die spin" id="dieAd" alt="">
+    <p data-i18n="adBody"></p>
+    <button class="btn pri wide" id="adClaim" disabled></button>
+    <button class="btn ghost dark wide" data-close data-i18n="cancel"></button>
+  </dialog>
+  <dialog id="buyDlg">
+    <h2 data-i18n="buyTitle"></h2>
+    <p id="buyBody"></p>
+    <button class="btn pri wide" id="buyConfirm" data-i18n="confirm"></button>
+    <button class="btn ghost dark wide" data-close data-i18n="cancel"></button>
+  </dialog>
+  <dialog id="installDlg">
+    <h2 data-i18n="installTitle"></h2>
+    <p id="installState"></p>
+    <button class="btn pri wide" id="installNow" data-i18n="installNow" hidden></button>
+    <p data-i18n="installAndroid"></p>
+    <p data-i18n="installIos"></p>
+    <p class="note" data-i18n="installStores"></p>
+    <button class="btn ghost dark wide" data-close data-i18n="gotIt"></button>
   </dialog>
 </body>
 </html>
