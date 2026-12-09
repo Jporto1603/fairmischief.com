@@ -111,3 +111,4 @@ footer .slogan { font-weight: 900; }
 .page h2 { font-size: 28px; margin-top: 1.6em; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+p.small { font-size: 14px; opacity: .8; margin-top: 8px; }
