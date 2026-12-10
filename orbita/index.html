@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Órbita: prototipo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Órbita, prototipo de Fair Mischief: lanza flotas y deja que la gravedad haga el resto.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%20240%22%20width%3D%22240%22%20height%3D%22240%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22r%22%3E%3Crect%20width%3D%22240%22%20height%3D%22240%22%20rx%3D%2254%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path%3D%22url%28%23r%29%22%3E%3Crect%20width%3D%22240%22%20height%3D%22240%22%20fill%3D%22%233DDBB0%22/%3E%3Cg%20transform%3D%22translate%2822%2C22%29%22%3E%3Cg%20transform%3D%22rotate%28-11%20100%20100%29%22%3E%0A%3Crect%20x%3D%2230%22%20y%3D%2234%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2234%22%20fill%3D%22%23D63F36%22/%3E%0A%3Crect%20x%3D%2222%22%20y%3D%2222%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2234%22%20fill%3D%22%23FF5A4E%22/%3E%0A%3Ccircle%20cx%3D%2266%22%20cy%3D%2274%22%20r%3D%2214%22%20fill%3D%22%231B1530%22/%3E%0A%3Crect%20x%3D%22104%22%20y%3D%2268%22%20width%3D%2234%22%20height%3D%2213%22%20rx%3D%226.5%22%20fill%3D%22%231B1530%22/%3E%0A%3Ccircle%20cx%3D%2258%22%20cy%3D%22118%22%20r%3D%2211%22%20fill%3D%22%231B1530%22/%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%22134%22%20r%3D%2211%22%20fill%3D%22%231B1530%22/%3E%0A%3Ccircle%20cx%3D%22112%22%20cy%3D%22134%22%20r%3D%2211%22%20fill%3D%22%231B1530%22/%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%22116%22%20r%3D%2211%22%20fill%3D%22%231B1530%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,600;14..32,800;14..32,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón y directo, la voz del dado que guiña: un reto rápido de puntería y cabeza
+   IDEA: un planetario de bolsillo donde la gravedad es la regla que tú rompes
+   PICTURE: el propio sistema solar, grande, con estelas luminosas que se curvan
+   COLOUR and TYPE: noche tinta Fair Mischief, menta para ti, coral para la IA, sol amarillo; Inter Black y SemiBold
+   LAYOUT: columna única: cabecera, marcador, mapa, controles, reglas, marca */
+:root{color-scheme:dark;--bg:#1B1530;--deep:#120E22;--ink:#FFF6E9;--mut:rgba(255,246,233,.62);--me:#3DDBB0;--ai:#FF5A4E;--sun:#FFC53D;--card:rgba(255,246,233,.06);--line:rgba(255,246,233,.14)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a2148 0%,var(--bg) 45%,var(--deep) 100%) fixed;color:var(--ink);font:600 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:10px 14px 28px}
+header{display:flex;align-items:center;gap:10px}
+header svg{width:40px;height:40px;flex:none}
+h1{font:900 34px/1.05 Inter,sans-serif;margin:0;letter-spacing:-.02em}
+.turn{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.sc{display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--mut)}
+.sc b{font:900 26px/1 Inter,sans-serif}
+.sc.me b{color:var(--me)}.sc.ai{justify-content:flex-end}.sc.ai b{color:var(--ai)}
+.wrap{position:relative;width:min(100%,calc((100svh - 230px)*5/8));min-width:270px;margin:0 auto;aspect-ratio:5/8;border-radius:16px;overflow:hidden;background:var(--deep);box-shadow:0 0 0 1px var(--line),0 18px 40px -18px #000}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.msg{min-height:24px;text-align:center;margin:8px 0 6px;color:var(--mut);font-size:15px}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:48px;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--me);color:var(--bg)}
+button{font:800 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--me);border-color:var(--me);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.over{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:rgba(18,14,34,.86);padding:22px}
+.over.show{display:grid}
+.over h2{font:900 40px/1.05 Inter,sans-serif;margin:8px 0 6px;letter-spacing:-.02em;text-wrap:balance}
+.over p{margin:4px 0;color:var(--mut)}
+.over .die{width:84px;height:84px;margin:0 auto}
+.over ol{text-align:left;margin:10px auto;padding-left:20px;max-width:300px;font-size:15px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+details{margin-top:16px;background:var(--card);border-radius:12px;padding:10px 14px}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+details ul{margin:6px 0 4px;padding-left:20px}details li{margin:5px 0;color:var(--mut)}details b{color:var(--ink)}
+footer{margin-top:22px;text-align:center}
+footer svg{width:min(240px,70%);height:auto;display:block;margin:0 auto}
+footer p{margin:6px 0 0;font-weight:900;letter-spacing:-.01em}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<header><svg role="img" aria-label="Dado de Fair Mischief" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><defs><clipPath id="r"><rect width="240" height="240" rx="54"/></clipPath></defs><g clip-path="url(#r)"><rect width="240" height="240" fill="#3DDBB0"/><g transform="translate(22,22)"><g transform="rotate(-11 100 100)">
+<rect x="30" y="34" width="148" height="148" rx="34" fill="#D63F36"/>
+<rect x="22" y="22" width="148" height="148" rx="34" fill="#FF5A4E"/>
+<circle cx="66" cy="74" r="14" fill="#1B1530"/>
+<rect x="104" y="68" width="34" height="13" rx="6.5" fill="#1B1530"/>
+<circle cx="58" cy="118" r="11" fill="#1B1530"/><circle cx="84" cy="134" r="11" fill="#1B1530"/>
+<circle cx="112" cy="134" r="11" fill="#1B1530"/><circle cx="136" cy="116" r="11" fill="#1B1530"/></g></g></g></svg><h1>Órbita</h1><span class="turn" id="turn">Turno 1 de 15</span></header>
+<div class="hud">
+  <div class="sc me"><b id="vMe">1</b><span id="tMe">Tú · 12 naves</span></div>
+  <div class="sc ai"><span id="tAi">IA · 12 naves</span><b id="vAi">1</b></div>
+</div>
+<div class="wrap" id="wrap"><canvas id="cv" aria-label="Mapa del sistema solar"></canvas>
+  <div class="over show" id="intro"><div>
+    <div class="die"><svg role="img" aria-label="Dado de Fair Mischief" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><defs><clipPath id="r2"><rect width="240" height="240" rx="54"/></clipPath></defs><g clip-path="url(#r2)"><rect width="240" height="240" fill="#3DDBB0"/><g transform="translate(22,22)"><g transform="rotate(-11 100 100)">
+<rect x="30" y="34" width="148" height="148" rx="34" fill="#D63F36"/>
+<rect x="22" y="22" width="148" height="148" rx="34" fill="#FF5A4E"/>
+<circle cx="66" cy="74" r="14" fill="#1B1530"/>
+<rect x="104" y="68" width="34" height="13" rx="6.5" fill="#1B1530"/>
+<circle cx="58" cy="118" r="11" fill="#1B1530"/><circle cx="84" cy="134" r="11" fill="#1B1530"/>
+<circle cx="112" cy="134" r="11" fill="#1B1530"/><circle cx="136" cy="116" r="11" fill="#1B1530"/></g></g></g></svg></div>
+    <h2>Órbita</h2>
+    <p>Lanza tus flotas. La gravedad hace el resto.</p>
+    <ol><li>Arrastra desde un planeta menta y suelta, como un tirachinas.</li><li>La línea muestra la órbita prevista.</li><li>Pulsa <b>Lanzar</b>: tú y la IA movéis a la vez.</li></ol>
+    <div class="row"><button class="pri" id="play">Jugar</button></div></div></div>
+  <div class="over" id="over"><div><h2 id="oT"></h2><p id="oP"></p><div class="row"><button class="pri" id="again">Otra partida</button></div></div></div>
+</div>
+<div class="msg" id="msg">Arrastra desde tu planeta para apuntar.</div>
+<div class="ctl">
+  <div class="seg" role="group" aria-label="Tamaño de la flota" id="seg">
+    <button data-f=".25" aria-pressed="false">¼</button><button data-f=".5" aria-pressed="true">½</button><button data-f=".75" aria-pressed="false">¾</button><button data-f="1" aria-pressed="false">Todo</button>
+  </div>
+  <button id="undo">Borrar</button>
+  <button class="pri" id="go">Lanzar</button>
+</div>
+<details><summary>Cómo se juega</summary><ul>
+<li><b>Apuntar:</b> pon el dedo en uno de tus planetas y tira hacia atrás. Cuanto más tiras, más fuerte sale. La flota sale en sentido contrario, como un tirachinas.</li>
+<li><b>Órbita prevista:</b> la línea brillante es lo que recorre este turno; la tenue, los dos turnos siguientes. Los planetas y soles no se mueven, así que la previsión es exacta salvo que choque con otra flota.</li>
+<li><b>Tamaño:</b> elige ¼, ½, ¾ o todas las naves del planeta antes de apuntar. Una orden por planeta y turno; toca el planeta sin arrastrar para quitarla.</li>
+<li><b>Combate:</b> si una flota llega a un planeta ajeno con más naves que su guarnición, lo conquista. Dos flotas rivales que se cruzan se destruyen entre sí.</li>
+<li><b>Peligros:</b> el sol destruye las flotas y las que salen del mapa se pierden. Una flota que no llega a nada en 3 turnos se dispersa.</li>
+<li><b>Producción:</b> cada planeta tuyo fabrica tantas naves por turno como puntos tiene debajo. Gana quien elimine al rival o tenga más planetas tras 15 turnos.</li>
+</ul></details>
+<p class="note">Prototipo para probar la física y el ritmo: sin sonido ni arte final.</p>
+<footer><svg role="img" aria-label="Fair Mischief" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 839.5 240" width="839.5" height="240"><rect width="839.5" height="240" fill="#1B1530"/><g transform="translate(10,20)"><path d="M30,176 L30,62 Q30,40 18,18 Q50,26 66,50 L100,104 L134,50 Q150,26 182,18 Q170,40 170,62 L170,176 L132,176 L132,112 L100,160 L68,112 L68,176 Z" fill="#FF5A4E"/>
+<circle cx="100" cy="52" r="15" fill="#FFC53D"/></g><path d="M275.0 90.5H264.78125V89.375C264.78125 85.765625 266.140625 84.40625 269.84375 84.40625H275.0V70.15625H264.6875C251.75 70.15625 246.03125 75.03125 246.03125 86.09375V90.5H236.9375V104.75H246.03125V140.0H264.78125V104.75H275.0ZM295.09375 140.890625C301.421875 140.890625 306.0625 138.96875 309.34375 133.0625H309.53125V140.0H327.8125V106.90625C327.8125 95.65625 319.65625 89.375 304.375 89.375C289.1875 89.375 281.078125 95.65625 280.28125 106.90625H297.4375C297.765625 104.0 299.921875 102.40625 303.625 102.40625C307.046875 102.40625 309.25 103.8125 309.25 105.96875V106.15625C309.25 108.875 305.96875 109.90625 297.25 110.46875C286.5625 111.171875 278.21875 115.25 278.21875 126.3125C278.21875 136.15625 285.15625 140.890625 295.09375 140.890625ZM301.1875 129.21875C298.0 129.21875 295.75 127.71875 295.75 125.1875C295.75 122.65625 298.09375 120.96875 301.9375 120.3125C305.40625 119.703125 307.5625 119.1875 309.4375 118.53125V122.46875C309.4375 126.875 305.21875 129.21875 301.1875 129.21875ZM334.875 140.0H353.625V90.5H334.875ZM344.203125 87.21875C350.0625 87.21875 354.1875 83.46875 354.1875 78.171875C354.1875 72.921875 350.0625 69.21875 344.203125 69.21875C338.34375 69.21875 334.21875 72.921875 334.21875 78.171875C334.21875 83.46875 338.34375 87.21875 344.203125 87.21875ZM360.6875 140.0H379.4375V116.28125C379.4375 109.671875 383.140625 105.5 389.0 105.5H395.84375V90.5H391.15625C384.359375 90.5 380.75 92.84375 378.96875 99.5H378.875V90.5H360.6875Z" fill="#FFF6E9"/><path d="M422.625 140.0H441.375V111.59375C441.375 107.09375 443.8125 104.28125 447.609375 104.28125C451.5 104.28125 453.9375 107.09375 453.9375 111.59375V140.0H471.75V111.59375C471.75 107.09375 474.1875 104.28125 477.9375 104.28125C481.828125 104.28125 484.3125 107.09375 484.3125 111.59375V140.0H503.0625V106.90625C503.0625 96.265625 496.21875 89.375 486.28125 89.375C479.296875 89.375 472.734375 92.796875 470.25 99.6875C468.28125 92.75 462.421875 89.375 455.90625 89.375C449.34375 89.375 443.390625 92.75 440.625 100.203125V90.5H422.625ZM510.125 140.0H528.875V90.5H510.125ZM519.453125 87.21875C525.3125 87.21875 529.4375 83.46875 529.4375 78.171875C529.4375 72.921875 525.3125 69.21875 519.453125 69.21875C513.59375 69.21875 509.46875 72.921875 509.46875 78.171875C509.46875 83.46875 513.59375 87.21875 519.453125 87.21875ZM559.28125 141.265625C574.09375 141.265625 583.84375 133.953125 583.84375 123.453125C583.84375 116.046875 578.96875 111.78125 568.5625 110.046875L557.96875 108.265625C555.015625 107.75 553.375 106.625 553.375 105.078125C553.375 103.25 555.390625 101.890625 559.0 101.890625C562.609375 101.890625 565.375 104.09375 565.46875 106.953125H582.53125C582.25 96.21875 573.203125 89.515625 558.25 89.515625C543.4375 89.515625 534.71875 95.890625 534.71875 106.109375C534.71875 114.125 540.0625 119.234375 550.0 120.828125L559.28125 122.328125C563.03125 122.9375 564.8125 124.015625 564.8125 125.609375C564.8125 127.53125 562.703125 128.796875 559.0 128.796875C554.96875 128.796875 552.484375 126.78125 552.0625 123.828125H533.59375C534.578125 134.28125 544.5625 141.265625 559.28125 141.265625ZM613.125 141.125C628.03125 141.125 638.4375 132.125 638.4375 119.28125H620.53125C620.203125 123.78125 617.484375 126.59375 613.5 126.59375C608.578125 126.59375 605.625 122.328125 605.625 115.25C605.625 108.125 608.53125 103.90625 613.5 103.90625C617.484375 103.90625 620.203125 106.625 620.53125 111.03125H638.4375C637.96875 98.1875 627.65625 89.375 613.125 89.375C597.28125 89.375 586.6875 99.78125 586.6875 115.25C586.6875 130.765625 597.234375 141.125 613.125 141.125ZM662.28125 113.75C662.28125 108.03125 664.765625 105.21875 669.171875 105.21875C673.578125 105.21875 676.0625 108.03125 676.0625 113.0V140.0H694.8125V108.78125C694.8125 96.875 689.140625 89.375 678.125 89.375C670.53125 89.375 665.5625 92.890625 662.28125 98.375V70.15625H643.53125V140.0H662.28125ZM701.875 140.0H720.625V90.5H701.875ZM711.203125 87.21875C717.0625 87.21875 721.1875 83.46875 721.1875 78.171875C721.1875 72.921875 717.0625 69.21875 711.203125 69.21875C705.34375 69.21875 701.21875 72.921875 701.21875 78.171875C701.21875 83.46875 705.34375 87.21875 711.203125 87.21875ZM752.109375 141.125C765.140625 141.125 775.640625 133.953125 777.46875 123.828125H760.875C759.84375 126.5 756.84375 128.09375 752.859375 128.09375C747.421875 128.09375 744.140625 125.0 744.0 119.75H777.65625V114.734375C777.65625 99.875 766.921875 89.375 751.734375 89.375C736.546875 89.375 725.8125 100.109375 725.8125 115.25C725.8125 130.390625 736.6875 141.125 752.109375 141.125ZM744.140625 109.25C744.796875 105.171875 747.703125 102.78125 752.25 102.78125C756.796875 102.78125 759.703125 105.171875 760.359375 109.25ZM817.625 90.5H807.40625V89.375C807.40625 85.765625 808.765625 84.40625 812.46875 84.40625H817.625V70.15625H807.3125C794.375 70.15625 788.65625 75.03125 788.65625 86.09375V90.5H779.5625V104.75H788.65625V140.0H807.40625V104.75H817.625Z" fill="#FF5A4E"/><path d="M241.150390625 186.0H243.599609375V181.02734375H246.3828125C249.41650390625 181.02734375 251.36474609375 179.31103515625 251.36474609375 176.5927734375C251.36474609375 173.8837890625 249.462890625 172.1767578125 246.42919921875 172.1767578125H241.150390625ZM243.599609375 178.9306640625V174.2734375H246.2900390625C247.94140625 174.2734375 248.95263671875 175.15478515625 248.95263671875 176.5927734375C248.95263671875 178.0400390625 247.94140625 178.9306640625 246.2900390625 178.9306640625ZM256.025390625 186.0H264.88525390625V183.87548828125H258.474609375V172.1767578125H256.025390625ZM268.44189453125 186.0H271.07666015625L272.20849609375 182.697265625H277.57080078125L278.6748046875 186.0H281.37451171875L276.45751953125 172.1767578125H273.37744140625ZM272.89501953125 180.68408203125 273.56298828125 178.73583984375C273.98046875 177.46484375 274.39794921875 176.13818359375 274.91748046875 174.39404296875C275.43701171875 176.13818359375 275.84521484375 177.46484375 276.25341796875 178.73583984375L276.90283203125 180.68408203125ZM289.71826171875 186.0H292.13037109375V180.65625L297.1865234375 172.1767578125H294.37548828125L291.935546875 176.43505859375C291.59228515625 177.02880859375 291.267578125 177.6318359375 290.94287109375 178.23486328125C290.6181640625 177.6318359375 290.2841796875 177.02880859375 289.931640625 176.43505859375L287.43603515625 172.1767578125H284.61572265625L289.71826171875 180.65625ZM308.7529296875 186.0H311.2021484375V180.1552734375H317.55712890625V178.0771484375H311.2021484375V174.30126953125H318.048828125V172.1767578125H308.7529296875ZM321.59619140625 186.0H324.23095703125L325.36279296875 182.697265625H330.72509765625L331.8291015625 186.0H334.52880859375L329.61181640625 172.1767578125H326.53173828125ZM326.04931640625 180.68408203125 326.71728515625 178.73583984375C327.134765625 177.46484375 327.55224609375 176.13818359375 328.07177734375 174.39404296875C328.59130859375 176.13818359375 328.99951171875 177.46484375 329.40771484375 178.73583984375L330.05712890625 180.68408203125ZM341.2490234375 172.1767578125H338.7998046875V186.0H341.2490234375ZM346.5498046875 186.0H348.9990234375V180.9716796875H351.7822265625C351.81005859375 180.9716796875 351.82861328125 180.9716796875 351.84716796875 180.9716796875L354.44482421875 186.0H357.14453125L354.25927734375 180.5263671875C355.9013671875 179.8583984375 356.884765625 178.47607421875 356.884765625 176.5927734375C356.884765625 173.8837890625 354.98291015625 172.1767578125 351.93994140625 172.1767578125H346.5498046875ZM348.9990234375 178.94921875V174.2548828125H351.80078125C353.4521484375 174.2548828125 354.47265625 175.15478515625 354.47265625 176.5927734375C354.47265625 178.0400390625 353.4521484375 178.94921875 351.8193359375 178.94921875ZM362.88134765625 186.1669921875C363.67919921875 186.1669921875 364.3193359375 185.52685546875 364.3193359375 184.72900390625C364.3193359375 183.93115234375 363.67919921875 183.291015625 362.88134765625 183.291015625C362.08349609375 183.291015625 361.443359375 183.93115234375 361.443359375 184.72900390625C361.443359375 185.52685546875 362.08349609375 186.1669921875 362.88134765625 186.1669921875ZM376.572265625 186.0H382.1572265625C385.35791015625 186.0 387.037109375 184.44140625 387.037109375 182.11279296875C387.037109375 180.14599609375 385.7568359375 179.0048828125 384.10546875 178.81005859375V178.79150390625C385.58984375 178.38330078125 386.50830078125 177.36279296875 386.50830078125 175.76708984375C386.50830078125 173.60546875 384.8291015625 172.1767578125 381.916015625 172.1767578125H376.572265625ZM378.984375 184.00537109375V179.951171875H381.953125C383.5859375 179.951171875 384.52294921875 180.7490234375 384.52294921875 182.029296875C384.52294921875 183.30029296875 383.5673828125 184.00537109375 381.8974609375 184.00537109375ZM378.984375 178.03076171875V174.17138671875H381.8046875C383.20556640625 174.17138671875 384.05908203125 174.91357421875 384.05908203125 176.10107421875C384.05908203125 177.279296875 383.20556640625 178.03076171875 381.8046875 178.03076171875ZM391.78125 186.0H394.23046875V180.9716796875H397.013671875C397.04150390625 180.9716796875 397.06005859375 180.9716796875 397.07861328125 180.9716796875L399.67626953125 186.0H402.3759765625L399.49072265625 180.5263671875C401.1328125 179.8583984375 402.1162109375 178.47607421875 402.1162109375 176.5927734375C402.1162109375 173.8837890625 400.21435546875 172.1767578125 397.17138671875 172.1767578125H391.78125ZM394.23046875 178.94921875V174.2548828125H397.0322265625C398.68359375 174.2548828125 399.7041015625 175.15478515625 399.7041015625 176.5927734375C399.7041015625 178.0400390625 398.68359375 178.94921875 397.05078125 178.94921875ZM407.01806640625 186.0H416.6201171875V183.87548828125H409.46728515625V180.025390625H416.08203125V177.93798828125H409.46728515625V174.30126953125H416.6201171875V172.1767578125H407.01806640625ZM420.3623046875 186.0H422.9970703125L424.12890625 182.697265625H429.4912109375L430.59521484375 186.0H433.294921875L428.3779296875 172.1767578125H425.2978515625ZM424.8154296875 180.68408203125 425.4833984375 178.73583984375C425.90087890625 177.46484375 426.318359375 176.13818359375 426.837890625 174.39404296875C427.357421875 176.13818359375 427.765625 177.46484375 428.173828125 178.73583984375L428.8232421875 180.68408203125ZM437.56591796875 186.0H440.01513671875V181.955078125L441.90771484375 179.81201171875L446.1103515625 186.0H448.9677734375L443.55908203125 178.16064453125L448.875 172.1767578125H445.8505859375L442.1767578125 176.34228515625C441.453125 177.17724609375 440.73876953125 178.01220703125 440.01513671875 178.84716796875V172.1767578125H437.56591796875ZM459.83837890625 174.30126953125H464.14306640625V186.0H466.6015625V174.30126953125H470.8876953125V172.1767578125H459.83837890625ZM475.47412109375 186.0H477.92333984375V180.0068359375H484.296875V186.0H486.75537109375V172.1767578125H484.296875V177.88232421875H477.92333984375V172.1767578125H475.47412109375ZM492.05615234375 186.0H501.658203125V183.87548828125H494.50537109375V180.025390625H501.1201171875V177.93798828125H494.50537109375V174.30126953125H501.658203125V172.1767578125H492.05615234375ZM513.7255859375 186.0H516.1748046875V180.9716796875H518.9580078125C518.98583984375 180.9716796875 519.00439453125 180.9716796875 519.02294921875 180.9716796875L521.62060546875 186.0H524.3203125L521.43505859375 180.5263671875C523.0771484375 179.8583984375 524.060546875 178.47607421875 524.060546875 176.5927734375C524.060546875 173.8837890625 522.15869140625 172.1767578125 519.11572265625 172.1767578125H513.7255859375ZM516.1748046875 178.94921875V174.2548828125H518.9765625C520.6279296875 174.2548828125 521.6484375 175.15478515625 521.6484375 176.5927734375C521.6484375 178.0400390625 520.6279296875 178.94921875 518.9951171875 178.94921875ZM534.5009765625 186.22265625C537.8779296875 186.22265625 540.0859375 184.1630859375 540.0859375 181.22216796875V172.1767578125H537.66455078125V181.02734375C537.66455078125 182.7900390625 536.43994140625 184.0517578125 534.5009765625 184.0517578125C532.56201171875 184.0517578125 531.328125 182.78076171875 531.328125 181.02734375V172.1767578125H528.90673828125V181.22216796875C528.90673828125 184.17236328125 531.11474609375 186.22265625 534.5009765625 186.22265625ZM545.3310546875 186.0H554.19091796875V183.87548828125H547.7802734375V172.1767578125H545.3310546875ZM558.77734375 186.0H568.37939453125V183.87548828125H561.2265625V180.025390625H567.84130859375V177.93798828125H561.2265625V174.30126953125H568.37939453125V172.1767578125H558.77734375ZM578.15185546875 186.22265625C581.4267578125 186.22265625 583.47705078125 184.58984375 583.47705078125 182.0107421875C583.47705078125 179.97900390625 582.1875 178.7822265625 579.32080078125 178.14208984375L577.919921875 177.8173828125C576.1201171875 177.39990234375 575.40576171875 176.88037109375 575.40576171875 175.95263671875C575.40576171875 174.82080078125 576.4912109375 174.0322265625 578.02197265625 174.0322265625C579.63623046875 174.0322265625 580.69384765625 174.91357421875 580.7958984375 176.3701171875H583.12451171875C583.041015625 173.6240234375 581.12060546875 171.9541015625 578.03125 171.9541015625C574.97900390625 171.9541015625 572.947265625 173.60546875 572.947265625 176.0732421875C572.947265625 178.01220703125 574.21826171875 179.2275390625 576.98291015625 179.8583984375L578.46728515625 180.1923828125C580.3134765625 180.619140625 581.037109375 181.18505859375 581.037109375 182.1591796875C581.037109375 183.37451171875 579.89599609375 184.15380859375 578.17041015625 184.15380859375C576.25 184.15380859375 575.099609375 183.1611328125 575.0810546875 181.4912109375H572.67822265625C572.67822265625 184.45068359375 574.728515625 186.22265625 578.15185546875 186.22265625ZM589.3994140625 186.1669921875C590.197265625 186.1669921875 590.83740234375 185.52685546875 590.83740234375 184.72900390625C590.83740234375 183.93115234375 590.197265625 183.291015625 589.3994140625 183.291015625C588.6015625 183.291015625 587.96142578125 183.93115234375 587.96142578125 184.72900390625C587.96142578125 185.52685546875 588.6015625 186.1669921875 589.3994140625 186.1669921875Z" fill="#B9B2CC"/></svg><p>Play fair. Break the rules.</p></footer>
+</main>
+<script>
+{
+const W=400,H=640,DT=1/60,SUB=2,STEPS=150,LIFE=3*STEPS,TURNS=15,VMAX=270,VMIN=40,PULL=150,GRACE=24;
+const ME=1,AI=2,COL={0:'#FFF6E9',1:'#3DDBB0',2:'#FF5A4E'};
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let rnd,bodies,planets,suns,fleets,orders,turn,state,frac=.5,aim=null,fx=[],stars=[],stepI=0,scale=1,dpr=1,futures=[];
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// ---------- mapa simétrico (justo para los dos) ----------
+const SIZES=[null,{r:12,m:6e4},{r:16,m:1.1e5},{r:21,m:1.8e5}];
+function mkPlanet(x,y,size,owner,ships){return{x,y,r:SIZES[size].r,m:SIZES[size].m,s2:(SIZES[size].r*.8)**2,size,prod:size,owner,ships,id:0}}
+function genMap(seed){
+  rnd=mulberry(seed);suns=[];planets=[];
+  if(rnd()<.55){suns.push({x:200,y:320,r:24,m:1.5e6+rnd()*5e5,sun:1})}
+  else{const dx=50+rnd()*50,dy=20+rnd()*60;for(const k of[1,-1])suns.push({x:200+dx*k,y:320+dy*k,r:18,m:8e5+rnd()*3e5,sun:1})}
+  for(const s of suns)s.s2=(s.r*.8)**2;
+  planets.push(mkPlanet(200,575,3,ME,12),mkPlanet(200,65,3,AI,12));
+  let tries=0,pairs=0,want=3+(rnd()*2|0);
+  while(pairs<want&&tries++<400){
+    const size=1+(rnd()*3|0),r=SIZES[size].r,x=30+rnd()*340,y=340+rnd()*270;
+    const ok=[...planets,...suns].every(b=>Math.hypot(b.x-x,b.y-y)>b.r+r+(b.sun?80:42))&&Math.hypot(W-x-x,H-y-y)>2*r+42;
+    if(!ok)continue;const g=size*3+(rnd()*4|0);
+    planets.push(mkPlanet(x,y,size,0,g),mkPlanet(W-x,H-y,size,0,g));pairs++;
+  }
+  planets.forEach((p,i)=>p.id=i);bodies=[...suns,...planets];
+  stars=[...Array(110)].map(()=>[rnd()*W,rnd()*H,rnd()*1.3+.3,rnd()*.5+.15]);
+}
+
+// ---------- física determinista (la misma para previsión y partida) ----------
+const A=[0,0];
+function accel(x,y){let ax=0,ay=0;for(const b of bodies){const dx=b.x-x,dy=b.y-y,d2=dx*dx+dy*dy+b.s2,k=b.m/(d2*Math.sqrt(d2));ax+=dx*k;ay+=dy*k}A[0]=ax;A[1]=ay}
+function move(f){const h=DT/SUB;for(let k=0;k<SUB;k++){accel(f.x,f.y);f.vx+=A[0]*h;f.vy+=A[1]*h;f.x+=f.vx*h;f.y+=f.vy*h}f.age++}
+function hitTest(f){
+  for(const s of suns)if(Math.hypot(s.x-f.x,s.y-f.y)<s.r)return{t:'sun'};
+  for(const p of planets)if(Math.hypot(p.x-f.x,p.y-f.y)<p.r+2&&!(p===f.src&&f.age<GRACE))return{t:'planet',p};
+  if(f.x<-24||f.x>W+24||f.y<-24||f.y>H+24)return{t:'out'};
+  if(f.age>=LIFE)return{t:'fade'};
+  return null;
+}
+function trace(f0,max=LIFE){const f={...f0},pts=[[f.x,f.y]];while(f.age<LIFE){move(f);pts.push([f.x,f.y]);const h=hitTest(f);if(h)return{pts,end:h,age0:f0.age,steps:pts.length-1};if(pts.length>max)break}return{pts,end:{t:'fade'},age0:f0.age,steps:pts.length-1}}
+function launch(p,vx,vy,n,owner){const v=Math.hypot(vx,vy)||1;return{x:p.x+vx/v*(p.r+3),y:p.y+vy/v*(p.r+3),vx,vy,src:p,age:0,n,owner,trail:[]}}
+function aimVel(p,px,py){let dx=p.x-px,dy=p.y-py;const L=Math.hypot(dx,dy);if(L<16)return null;const pw=Math.min(L/PULL,1);return[dx/L*(VMIN+(VMAX-VMIN)*pw),dy/L*(VMIN+(VMAX-VMIN)*pw),pw]}
+const shipsFor=(p,f)=>Math.max(1,Math.min(p.ships,Math.round(p.ships*f)));
+
+// ---------- IA sencilla: prueba tiros, simula y elige la mejor conquista ----------
+function aiOrders(){
+  const out=[],claimed={};
+  const mine=planets.filter(p=>p.owner==AI&&p.ships>=4).sort((a,b)=>b.ships-a.ships);
+  for(const p of mine){
+    let best=null;
+    for(let i=0;i<150;i++){
+      const ang=i/150*Math.PI*2+rnd()*.03,pw=.25+((i*7)%10)/10*.75,v=VMIN+(VMAX-VMIN)*pw;
+      const vx=Math.cos(ang)*v,vy=Math.sin(ang)*v,f=launch(p,vx,vy,0,AI),t=trace(f);
+      if(t.end.t!='planet'||t.end.p.owner==AI)continue;
+      const q=t.end.p,turns=Math.ceil(t.steps/STEPS),need=q.ships+(q.owner==ME?q.prod*turns:0)+1+(claimed[q.id]?-claimed[q.id]:0);
+      for(const fr of[.5,.75,1]){const n=shipsFor(p,fr);if(n<need)continue;
+        const val=q.prod*12+(q.owner==ME?14:0)-t.steps/40-n*.4+(fr==1?-4:0);
+        if(!best||val>best.val)best={val,vx,vy,n,q};break}
+    }
+    if(best){out.push({p,vx:best.vx,vy:best.vy,n:best.n});claimed[best.q.id]=(claimed[best.q.id]||0)+best.n}
+  }
+  return out;
+}
+
+// ---------- resolución de un paso de simulación ----------
+function simStep(){
+  for(const f of fleets){move(f);f.trail.push([f.x,f.y]);if(f.trail.length>34)f.trail.shift()}
+  for(let i=0;i<fleets.length;i++)for(let j=i+1;j<fleets.length;j++){const a=fleets[i],b=fleets[j];
+    if(a.n>0&&b.n>0&&a.owner!=b.owner&&Math.hypot(a.x-b.x,a.y-b.y)<10){const k=Math.min(a.n,b.n);a.n-=k;b.n-=k;boom((a.x+b.x)/2,(a.y+b.y)/2,'#FFF6E9',k)}}
+  const arr=new Map();
+  for(const f of fleets){if(f.n<=0)continue;const h=hitTest(f);if(!h)continue;
+    if(h.t=='planet'){if(!arr.has(h.p))arr.set(h.p,{1:0,2:0});arr.get(h.p)[f.owner]+=f.n}
+    else if(h.t=='sun')boom(f.x,f.y,'#FFC53D',f.n);
+    f.n=0}
+  for(const[p,a]of arr){
+    if(p.owner){p.ships+=a[p.owner];a[p.owner]=0}
+    const k=Math.min(a[1],a[2]);a[1]-=k;a[2]-=k;const att=a[1]?ME:a[2]?AI:0,n=a[att]||0;
+    if(!att)continue;
+    if(n>p.ships){p.ships=n-p.ships;p.owner=att;boom(p.x,p.y,COL[att],20)}else{p.ships-=n;boom(p.x,p.y,COL[att],n)}
+  }
+  fleets=fleets.filter(f=>f.n>0);
+}
+function boom(x,y,c,n){fx.push({x,y,c,t:0,R:10+Math.min(30,n*1.5)})}
+
+// ---------- turnos ----------
+const count=o=>({pl:planets.filter(p=>p.owner==o).length,sh:planets.filter(p=>p.owner==o).reduce((s,p)=>s+p.ships,0)+fleets.filter(f=>f.owner==o).reduce((s,f)=>s+f.n,0)});
+function newGame(){genMap(Date.now()%1e9);fleets=[];orders=new Map();turn=1;state='plan';fx=[];refresh();hud();$('over').classList.remove('show');say('Arrastra desde tu planeta para apuntar.')}
+function go(){
+  if(state!='plan')return;
+  const ai=aiOrders();
+  for(const[p,o]of orders){const n=Math.min(o.n,p.ships);if(n<1)continue;p.ships-=n;fleets.push(launch(p,o.vx,o.vy,n,ME))}
+  for(const o of ai){o.p.ships-=o.n;fleets.push(launch(o.p,o.vx,o.vy,o.n,AI))}
+  orders.clear();state='run';stepI=0;futures=[];say(ai.length?`La IA lanza ${ai.length==1?'una flota':ai.length+' flotas'}.`:'La IA espera.');btns();
+}
+function endTurn(){
+  for(const p of planets)if(p.owner)p.ships+=p.prod;
+  const a=count(ME),b=count(AI);turn++;
+  if(!a.pl&&!fleets.some(f=>f.owner==ME))return finish(false,'Te has quedado sin planetas.');
+  if(!b.pl&&!fleets.some(f=>f.owner==AI))return finish(true,'Has barrido a la IA del sistema.');
+  if(turn>TURNS){const w=a.pl!=b.pl?a.pl>b.pl:a.sh>=b.sh;return finish(w,`${a.pl} planetas contra ${b.pl} tras ${TURNS} turnos.`)}
+  state='plan';refresh();hud();say('Tu turno. Apunta y pulsa Lanzar.');
+}
+function finish(win,txt){state='over';hud();$('oT').textContent=win?'¡Sistema conquistado!':'La IA se queda el sistema';$('oP').textContent=txt;$('over').classList.add('show');btns()}
+function refresh(){futures=fleets.map(f=>({f,t:trace(f)}))}
+function hud(){const a=count(ME),b=count(AI);$('vMe').textContent=a.pl;$('vAi').textContent=b.pl;$('tMe').textContent=`Tú · ${a.sh} naves`;$('tAi').textContent=`IA · ${b.sh} naves`;$('turn').textContent=`Turno ${Math.min(turn,TURNS)} de ${TURNS}`;btns()}
+function btns(){$('go').disabled=state!='plan';$('undo').disabled=state!='plan'||!orders.size;$('go').textContent=orders.size?`Lanzar (${orders.size})`:'Pasar turno'}
+const say=t=>$('msg').textContent=t;
+
+// ---------- entrada: tirachinas ----------
+function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+cv.addEventListener('pointerdown',e=>{
+  if(state!='plan')return;const[x,y]=toWorld(e);
+  const p=planets.filter(p=>p.owner==ME).find(p=>Math.hypot(p.x-x,p.y-y)<p.r+22);
+  if(!p)return;if(p.ships<1){say('Ese planeta no tiene naves.');return}
+  cv.setPointerCapture(e.pointerId);aim={p,x,y,t:null};
+});
+cv.addEventListener('pointermove',e=>{if(!aim)return;const[x,y]=toWorld(e);aim.x=x;aim.y=y;const v=aimVel(aim.p,x,y);aim.v=v;aim.t=v?trace(launch(aim.p,v[0],v[1],0,ME)):null;
+  if(aim.t){const e2=aim.t.end,n=shipsFor(aim.p,frac);say(e2.t=='planet'?(e2.p.owner==ME?`Refuerza tu planeta con ${n} naves.`:`${n} naves contra ${e2.p.ships} de guarnición${e2.p.owner==AI?' (+'+e2.p.prod+'/turno)':''}.`):e2.t=='sun'?'¡Cuidado! Acaba en el sol.':e2.t=='out'?'Se sale del mapa.':'Se queda orbitando 3 turnos y se dispersa.')}});
+function up(){if(!aim)return;const p=aim.p;
+  if(aim.v){orders.set(p,{vx:aim.v[0],vy:aim.v[1],n:shipsFor(p,frac),t:aim.t});say(`Orden lista: ${shipsFor(p,frac)} naves. Pulsa Lanzar cuando acabes.`)}
+  else if(orders.has(p)){orders.delete(p);say('Orden quitada.')}
+  aim=null;btns()}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{aim=null});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;frac=+b.dataset.f;for(const x of $('seg').children)x.setAttribute('aria-pressed',x==b)});
+$('undo').onclick=()=>{orders.clear();btns();say('Órdenes borradas.')};
+$('go').onclick=go;$('again').onclick=newGame;$('play').onclick=()=>$('intro').classList.remove('show');
+
+// ---------- dibujo ----------
+function resize(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;scale=cv.width/W}
+new ResizeObserver(resize).observe(cv);
+function path(pts,a,b){ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);for(let i=a+2;i<=b;i+=2)ctx.lineTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke()}
+function drawTrace(t,col,strong){
+  const pts=t.pts,first=Math.min(pts.length-1,STEPS-(t.age0%STEPS));
+  ctx.strokeStyle=col;ctx.lineWidth=strong?2.2:1.4;ctx.setLineDash([6,5]);ctx.globalAlpha=strong?.95:.55;path(pts,0,first);
+  if(first<pts.length-1){ctx.globalAlpha=strong?.35:.2;path(pts,first,pts.length-1)}
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  for(let k=first;k<pts.length-1;k+=STEPS){ctx.fillStyle=col;ctx.beginPath();ctx.arc(pts[k][0],pts[k][1],2.6,0,7);ctx.fill()}
+  const e=pts[pts.length-1];
+  if(t.end.t=='sun'||t.end.t=='out'){ctx.strokeStyle='#FF5A4E';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(e[0]-5,e[1]-5);ctx.lineTo(e[0]+5,e[1]+5);ctx.moveTo(e[0]+5,e[1]-5);ctx.lineTo(e[0]-5,e[1]+5);ctx.stroke()}
+  if(t.end.t=='planet'){const p=t.end.p;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.globalAlpha=strong?.9:.5;ctx.beginPath();ctx.arc(p.x,p.y,p.r+7,0,7);ctx.stroke();ctx.globalAlpha=1}
+}
+function draw(now){
+  ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#120E22';ctx.fillRect(0,0,W,H);
+  for(const[x,y,r,a]of stars){ctx.globalAlpha=a;ctx.fillStyle='#FFF6E9';ctx.fillRect(x,y,r,r)}ctx.globalAlpha=1;
+  for(const s of suns){for(let k=1;k<=4;k++){ctx.strokeStyle='rgba(255,197,61,'+(.09-k*.015)+')';ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,s.r+k*k*9,0,7);ctx.stroke()}
+    const g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,s.r*2.4);g.addColorStop(0,'#FFF6E9');g.addColorStop(.28,'#FFC53D');g.addColorStop(.45,'rgba(255,90,78,.55)');g.addColorStop(1,'rgba(255,90,78,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r*2.4,0,7);ctx.fill()}
+  for(const{f,t}of futures)drawTrace(t,COL[f.owner],false);
+  for(const[,o]of orders)drawTrace(o.t,COL[ME],false);
+  if(aim&&aim.t){const p=aim.p;ctx.strokeStyle='rgba(255,246,233,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.beginPath();ctx.arc(aim.x,aim.y,6,0,7);ctx.stroke();drawTrace(aim.t,COL[ME],true)}
+  for(const p of planets){
+    const c=COL[p.owner];
+    if(p.owner){ctx.fillStyle=c;ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(p.x,p.y,p.r+8,0,7);ctx.fill();ctx.globalAlpha=1}
+    const g=ctx.createRadialGradient(p.x-p.r*.4,p.y-p.r*.45,1,p.x,p.y,p.r);g.addColorStop(0,'#FFF6E9');g.addColorStop(.35,p.owner?c:'#8f8aa6');g.addColorStop(1,p.owner?shade(c):'#4a4466');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+    ctx.fillStyle=p.owner?'#1B1530':'#FFF6E9';ctx.font=`900 ${p.r>15?14:12}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.ships,p.x,p.y+1);
+    ctx.fillStyle=p.owner?c:'rgba(255,246,233,.55)';for(let k=0;k<p.prod;k++){ctx.beginPath();ctx.arc(p.x+(k-(p.prod-1)/2)*7,p.y+p.r+7,2.2,0,7);ctx.fill()}
+    if(orders.has(p)){ctx.strokeStyle=COL[ME];ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,7);ctx.stroke();ctx.setLineDash([])}
+  }
+  ctx.globalCompositeOperation='lighter';
+  for(const f of fleets){const c=COL[f.owner],tr=f.trail;
+    for(let i=1;i<tr.length;i++){ctx.strokeStyle=c;ctx.globalAlpha=i/tr.length*.8;ctx.lineWidth=1+i/tr.length*3.5;ctx.beginPath();ctx.moveTo(tr[i-1][0],tr[i-1][1]);ctx.lineTo(tr[i][0],tr[i][1]);ctx.stroke()}
+    ctx.globalAlpha=1;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,12);g.addColorStop(0,'#FFF6E9');g.addColorStop(.3,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,12,0,7);ctx.fill()}
+  for(const e of fx){e.t+=1/40;ctx.strokeStyle=e.c;ctx.globalAlpha=Math.max(0,1-e.t);ctx.lineWidth=3*(1-e.t)+.5;ctx.beginPath();ctx.arc(e.x,e.y,e.R*e.t+4,0,7);ctx.stroke()}
+  fx=fx.filter(e=>e.t<1);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  ctx.font='800 11px Inter,sans-serif';ctx.textAlign='left';for(const f of fleets){ctx.fillStyle=COL[f.owner];ctx.fillText(f.n,f.x+8,f.y-8)}
+}
+function shade(c){return c=='#3DDBB0'?'#1f8f72':'#b8342b'}
+function loop(now){
+  if(state=='run'){for(let k=0;k<2&&stepI<STEPS;k++,stepI++)simStep();hud();if(stepI>=STEPS)endTurn()}
+  draw(now);requestAnimationFrame(loop);
+}
+window.__orbita={get planets(){return planets},get fleets(){return fleets},aiOrders,go,get state(){return state},get turn(){return turn},simStep,endTurn,setOrders:o=>{orders=o},launch,trace,newGameSeed:s=>{genMap(s);fleets=[];orders=new Map();turn=1;state='plan';refresh();hud()}};
+newGame();resize();requestAnimationFrame(loop);
+}
+</script></body></html>
