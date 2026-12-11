@@ -23,7 +23,7 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a2148 0%,var(--bg)
 main{max-width:560px;margin:0 auto;padding:10px 14px 28px}
 header{display:flex;align-items:center;gap:10px}
 header svg{width:40px;height:40px;flex:none}
-h1{font:900 34px/1.05 Inter,sans-serif;margin:0;letter-spacing:-.02em}
+h1{font:900 clamp(26px,8vw,34px)/1.05 Inter,sans-serif;margin:0;letter-spacing:-.02em}
 .turn{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
 .hud{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .sc{display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--mut)}
@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .over.show{display:grid}
 .over h2{font:900 40px/1.05 Inter,sans-serif;margin:8px 0 6px;letter-spacing:-.02em;text-wrap:balance}
 .over p{margin:4px 0;color:var(--mut)}
-.over .die{width:84px;height:84px;margin:0 auto}.die svg{display:block;width:100%;height:100%}
+.over .die{width:84px;height:84px;margin:0 auto}
 .over ol{text-align:left;margin:10px auto;padding-left:20px;max-width:300px;font-size:15px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 details{margin-top:16px;background:var(--card);border-radius:12px;padding:10px 14px}
@@ -53,6 +53,14 @@ details ul{margin:6px 0 4px;padding-left:20px}details li{margin:5px 0;color:var(
 footer{margin-top:22px;text-align:center}
 footer svg{width:min(240px,70%);height:auto;display:block;margin:0 auto}
 footer p{margin:6px 0 0;font-weight:900;letter-spacing:-.01em}
+.over .die svg{display:block;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px auto 4px;width:min(300px,100%)}
+.grid button{padding:0;min-height:58px;border-radius:14px;display:grid;place-content:center;line-height:1.15;font-size:18px}
+.grid button.done{border-color:var(--me)}
+.grid small,.stars{color:var(--sun);letter-spacing:2px}.grid small{font-size:12px}
+.stars{font-size:30px;margin:2px 0 4px}
+.lvn{color:var(--me)!important;font-weight:800}
+.mini{min-height:36px;padding:0 14px;font-size:14px;margin-left:8px}
 .note{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -63,7 +71,7 @@ footer p{margin:6px 0 0;font-weight:900;letter-spacing:-.01em}
 <circle cx="66" cy="74" r="14" fill="#1B1530"/>
 <rect x="104" y="68" width="34" height="13" rx="6.5" fill="#1B1530"/>
 <circle cx="58" cy="118" r="11" fill="#1B1530"/><circle cx="84" cy="134" r="11" fill="#1B1530"/>
-<circle cx="112" cy="134" r="11" fill="#1B1530"/><circle cx="136" cy="116" r="11" fill="#1B1530"/></g></g></g></svg><h1>Órbita</h1><span class="turn" id="turn">Turno 1 de 15</span></header>
+<circle cx="112" cy="134" r="11" fill="#1B1530"/><circle cx="136" cy="116" r="11" fill="#1B1530"/></g></g></g></svg><h1>Órbita</h1><span class="turn" id="turn">Turno 1 de 15</span><button class="mini" id="menu">Menú</button></header>
 <div class="hud">
   <div class="sc me"><b id="vMe">1</b><span id="tMe">Tú · 12 naves</span></div>
   <div class="sc ai"><span id="tAi">IA · 12 naves</span><b id="vAi">1</b></div>
@@ -80,8 +88,10 @@ footer p{margin:6px 0 0;font-weight:900;letter-spacing:-.01em}
     <h2>Órbita</h2>
     <p>Lanza tus flotas. La gravedad hace el resto.</p>
     <ol><li>Arrastra desde un planeta menta y suelta, como un tirachinas.</li><li>La línea muestra la órbita prevista.</li><li>Pulsa <b>Lanzar</b>: tú y la IA movéis a la vez.</li></ol>
-    <div class="row"><button class="pri" id="play">Jugar</button></div></div></div>
-  <div class="over" id="over"><div><h2 id="oT"></h2><p id="oP"></p><div class="row"><button class="pri" id="again">Otra partida</button></div></div></div>
+    <div class="row"><button class="pri" id="play">Campaña</button><button id="skirm">Escaramuza</button></div></div></div>
+  <div class="over" id="levels"><div><h2>Campaña</h2><p id="lvP"></p><div class="grid" id="grid"></div><div class="row"><button id="back">Volver</button></div></div></div>
+  <div class="over" id="brief"><div><p class="lvn" id="bN"></p><h2 id="bT"></h2><p id="bP"></p><p id="bG"></p><div class="row"><button class="pri" id="bGo">Empezar</button></div></div></div>
+  <div class="over" id="over"><div><h2 id="oT"></h2><div class="stars" id="oS"></div><p id="oP"></p><div class="row" id="oB"></div></div></div>
 </div>
 <div class="msg" id="msg">Arrastra desde tu planeta para apuntar.</div>
 <div class="ctl">
@@ -97,7 +107,9 @@ footer p{margin:6px 0 0;font-weight:900;letter-spacing:-.01em}
 <li><b>Tamaño:</b> elige ¼, ½, ¾ o todas las naves del planeta antes de apuntar. Una orden por planeta y turno; toca el planeta sin arrastrar para quitarla.</li>
 <li><b>Combate:</b> si una flota llega a un planeta ajeno con más naves que su guarnición, lo conquista. Dos flotas rivales que se cruzan se destruyen entre sí.</li>
 <li><b>Peligros:</b> el sol destruye las flotas y las que salen del mapa se pierden. Una flota que no llega a nada en 3 turnos se dispersa.</li>
-<li><b>Producción:</b> cada planeta tuyo fabrica tantas naves por turno como puntos tiene debajo. Gana quien elimine al rival o tenga más planetas tras 15 turnos.</li>
+<li><b>Agujero negro:</b> atrae con mucha más fuerza que un sol y también destruye las flotas que caen dentro.</li>
+<li><b>Campaña:</b> 12 niveles. Ganas 3 estrellas si terminas en los turnos marcados, 2 si te pasas un poco y 1 si ganas como sea. Cada nivel desbloquea el siguiente y el progreso se guarda en este navegador.</li>
+<li><b>Producción:</b> cada planeta tuyo fabrica tantas naves por turno como puntos tiene debajo. En la escaramuza gana quien elimine al rival o tenga más planetas tras 15 turnos.</li>
 </ul></details>
 <p class="note">Prototipo para probar la física y el ritmo: sin sonido ni arte final.</p>
 <footer><svg role="img" aria-label="Fair Mischief" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 839.5 240" width="839.5" height="240"><rect width="839.5" height="240" fill="#1B1530"/><g transform="translate(10,20)"><path d="M30,176 L30,62 Q30,40 18,18 Q50,26 66,50 L100,104 L134,50 Q150,26 182,18 Q170,40 170,62 L170,176 L132,176 L132,112 L100,160 L68,112 L68,176 Z" fill="#FF5A4E"/>
@@ -114,11 +126,34 @@ const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+M
 // ---------- mapa simétrico (justo para los dos) ----------
 const SIZES=[null,{r:12,m:6e4},{r:16,m:1.1e5},{r:21,m:1.8e5}];
 function mkPlanet(x,y,size,owner,ships){return{x,y,r:SIZES[size].r,m:SIZES[size].m,s2:(SIZES[size].r*.8)**2,size,prod:size,owner,ships,id:0}}
+// [x,y,r,masa,tipo] para soles/agujeros; [x,y,tamaño,dueño,naves] para planetas; mirror duplica en simetría por punto
+const LEVELS=[
+{n:'Primer lanzamiento',tip:'Pon el dedo en tu planeta menta, tira hacia atrás y suelta. Conquista los dos planetas grises.',ai:'off',turns:6,par:2,suns:[],pl:[[200,560,3,1,10],[200,300,2,0,3],[110,170,1,0,2]]},
+{n:'Abanico',tip:'Cada planeta tuyo puede lanzar una flota por turno. Reparte bien tus naves.',ai:'off',turns:8,par:4,suns:[],pl:[[200,570,3,1,12],[80,390,1,0,2],[200,330,2,0,5],[320,390,1,0,2],[200,110,3,0,8]]},
+{n:'Honda solar',tip:'El sol tapa el camino recto y destruye lo que toca. Curva el tiro a su alrededor.',ai:'off',turns:8,par:3,suns:[[200,330,24,1.7e6]],pl:[[200,585,3,1,14],[200,85,3,0,6],[55,330,1,0,2],[345,330,1,0,2]]},
+{n:'Primer rival',tip:'Llega la IA. Los dos lanzáis a la vez: adelántate a por los neutrales.',ai:'easy',turns:12,par:7,mirror:1,suns:[],pl:[[200,575,3,1,12],[90,450,1,0,3],[310,420,2,0,6]]},
+{n:'Sol en medio',tip:'Un sol separa los dos bandos. Usa su gravedad para llegar a la otra mitad.',ai:'easy',turns:12,par:8,mirror:1,suns:[[200,320,24,1.6e6]],pl:[[200,580,3,1,12],[60,430,2,0,5],[335,480,1,0,3]]},
+{n:'Dos soles',tip:'Dos soles crean un pasillo. Las órbitas largas pueden coger al rival por la espalda.',ai:'easy',turns:12,par:9,mirror:1,suns:[[130,280,18,9e5],[270,360,18,9e5]],pl:[[200,580,3,1,12],[60,500,2,0,6],[335,560,1,0,3],[320,450,1,0,4]]},
+{n:'Agujero negro',tip:'Un agujero negro atrae mucho más que un sol. Pasa lejos o úsalo de honda.',ai:'mid',turns:14,par:11,mirror:1,suns:[[200,320,9,3.2e6,'hole']],pl:[[200,585,3,1,12],[70,450,2,0,6],[330,470,2,0,6],[200,470,1,0,3]]},
+{n:'Cinturón',tip:'Un anillo de planetas pequeños. Los que fabrican poco también cuentan.',ai:'mid',turns:14,par:11,mirror:1,suns:[[200,320,20,1.4e6]],pl:[[200,590,3,1,12],[55,320,1,0,3],[110,445,1,0,3],[200,480,1,0,4],[290,445,1,0,3]]},
+{n:'En inferioridad',tip:'La IA empieza con tres planetas. Tú tienes más naves: golpea antes de que produzca.',ai:'mid',turns:15,par:6,suns:[[200,320,22,1.5e6]],pl:[[200,580,3,1,24],[100,80,2,2,6],[300,80,2,2,6],[200,140,2,2,6],[60,450,2,0,4],[340,450,2,0,4]]},
+{n:'Fortaleza',tip:'El planeta madre de la IA tiene 30 naves detrás de un sol. Quítale primero los aliados.',ai:'mid',turns:15,par:12,suns:[[200,250,22,1.6e6]],pl:[[200,590,3,1,20],[80,520,2,1,8],[320,520,2,1,8],[200,65,3,2,26],[60,160,1,2,4],[340,160,1,2,4],[55,380,2,0,5],[345,380,2,0,5]]},
+{n:'Binaria y abismo',tip:'Dos soles y un agujero negro. Mira bien la órbita prevista antes de soltar.',ai:'mid',turns:15,par:12,mirror:1,suns:[[110,320,16,7e5],[290,320,16,7e5],[200,320,9,2.4e6,'hole']],pl:[[200,585,3,1,12],[55,470,2,0,6],[330,520,1,0,3],[200,450,1,0,4]]},
+{n:'Supernova',tip:'Final. El planeta madre de la IA empieza con más naves y fabrica una de más. Juega limpio, rompe las reglas.',ai:'mid',turns:15,par:12,mirror:1,boost:1,suns:[[140,270,18,9e5],[260,370,18,9e5]],pl:[[200,580,3,1,12],[50,560,1,0,3],[345,560,2,0,6],[60,410,2,0,6],[330,450,1,0,4]]}
+];
+function mkBodies(list){suns=list.map(([x,y,r,m,k])=>({x,y,r,m,sun:1,hole:k=='hole',s2:(k=='hole'?6:r*.8)**2}))}
+function loadLevel(L){
+  rnd=mulberry(L.n.length*7919+11);mkBodies(L.suns);planets=[];
+  for(const[x,y,s,o,n]of L.pl){planets.push(mkPlanet(x,y,s,o,n));if(L.mirror)planets.push(mkPlanet(W-x,H-y,s,o?3-o:0,n))}
+  if(L.boost){const h=planets.find(p=>p.owner==AI&&p.size==3);if(h){h.prod++;h.ships+=3}}
+  planets.forEach((p,i)=>p.id=i);bodies=[...suns,...planets];
+  stars=[...Array(110)].map(()=>[rnd()*W,rnd()*H,rnd()*1.3+.3,rnd()*.5+.15]);
+}
 function genMap(seed){
   rnd=mulberry(seed);suns=[];planets=[];
   if(rnd()<.55){suns.push({x:200,y:320,r:24,m:1.5e6+rnd()*5e5,sun:1})}
   else{const dx=50+rnd()*50,dy=20+rnd()*60;for(const k of[1,-1])suns.push({x:200+dx*k,y:320+dy*k,r:18,m:8e5+rnd()*3e5,sun:1})}
-  for(const s of suns)s.s2=(s.r*.8)**2;
+  for(const s of suns){s.s2=(s.r*.8)**2;s.hole=false}
   planets.push(mkPlanet(200,575,3,ME,12),mkPlanet(200,65,3,AI,12));
   let tries=0,pairs=0,want=3+(rnd()*2|0);
   while(pairs<want&&tries++<400){
@@ -136,7 +171,7 @@ const A=[0,0];
 function accel(x,y){let ax=0,ay=0;for(const b of bodies){const dx=b.x-x,dy=b.y-y,d2=dx*dx+dy*dy+b.s2,k=b.m/(d2*Math.sqrt(d2));ax+=dx*k;ay+=dy*k}A[0]=ax;A[1]=ay}
 function move(f){const h=DT/SUB;for(let k=0;k<SUB;k++){accel(f.x,f.y);f.vx+=A[0]*h;f.vy+=A[1]*h;f.x+=f.vx*h;f.y+=f.vy*h}f.age++}
 function hitTest(f){
-  for(const s of suns)if(Math.hypot(s.x-f.x,s.y-f.y)<s.r)return{t:'sun'};
+  for(const s of suns)if(Math.hypot(s.x-f.x,s.y-f.y)<s.r)return{t:'sun',s};
   for(const p of planets)if(Math.hypot(p.x-f.x,p.y-f.y)<p.r+2&&!(p===f.src&&f.age<GRACE))return{t:'planet',p};
   if(f.x<-24||f.x>W+24||f.y<-24||f.y>H+24)return{t:'out'};
   if(f.age>=LIFE)return{t:'fade'};
@@ -148,21 +183,22 @@ function aimVel(p,px,py){let dx=p.x-px,dy=p.y-py;const L=Math.hypot(dx,dy);if(L<
 const shipsFor=(p,f)=>Math.max(1,Math.min(p.ships,Math.round(p.ships*f)));
 
 // ---------- IA sencilla: prueba tiros, simula y elige la mejor conquista ----------
-function aiOrders(){
-  const out=[],claimed={};
-  const mine=planets.filter(p=>p.owner==AI&&p.ships>=4).sort((a,b)=>b.ships-a.ships);
+function aiOrders(side=AI,mode='normal'){
+  const foe=3-side,out=[],claimed={},easy=mode=='easy',noise=easy?.22:mode=='mid'?.12:0;
+  const mine=planets.filter(p=>p.owner==side&&p.ships>=(easy?6:4)).sort((a,b)=>b.ships-a.ships);
   for(const p of mine){
     let best=null;
     for(let i=0;i<150;i++){
       const ang=i/150*Math.PI*2+rnd()*.03,pw=.25+((i*7)%10)/10*.75,v=VMIN+(VMAX-VMIN)*pw;
-      const vx=Math.cos(ang)*v,vy=Math.sin(ang)*v,f=launch(p,vx,vy,0,AI),t=trace(f);
-      if(t.end.t!='planet'||t.end.p.owner==AI)continue;
-      const q=t.end.p,turns=Math.ceil(t.steps/STEPS),need=q.ships+(q.owner==ME?q.prod*turns:0)+1+(claimed[q.id]?-claimed[q.id]:0);
+      const vx=Math.cos(ang)*v,vy=Math.sin(ang)*v,f=launch(p,vx,vy,0,side),t=trace(f);
+      if(t.end.t!='planet'||t.end.p.owner==side)continue;
+      const q=t.end.p,turns=Math.ceil(t.steps/STEPS),need=q.ships+(q.owner==foe?q.prod*turns:0)+1+(claimed[q.id]?-claimed[q.id]:0);
       for(const fr of[.5,.75,1]){const n=shipsFor(p,fr);if(n<need)continue;
-        const val=q.prod*12+(q.owner==ME?14:0)-t.steps/40-n*.4+(fr==1?-4:0);
+        const val=q.prod*12+(q.owner==foe?14:0)-t.steps/40-n*.4+(fr==1?-4:0);
         if(!best||val>best.val)best={val,vx,vy,n,q};break}
     }
-    if(best){out.push({p,vx:best.vx,vy:best.vy,n:best.n});claimed[best.q.id]=(claimed[best.q.id]||0)+best.n}
+    if(best){let{vx,vy}=best;if(noise){const a=Math.atan2(vy,vx)+(rnd()-.5)*noise,v=Math.hypot(vx,vy);vx=Math.cos(a)*v;vy=Math.sin(a)*v}
+      out.push({p,vx,vy,n:best.n});claimed[best.q.id]=(claimed[best.q.id]||0)+best.n;if(easy)break}
   }
   return out;
 }
@@ -189,26 +225,49 @@ function boom(x,y,c,n){fx.push({x,y,c,t:0,R:10+Math.min(30,n*1.5)})}
 
 // ---------- turnos ----------
 const count=o=>({pl:planets.filter(p=>p.owner==o).length,sh:planets.filter(p=>p.owner==o).reduce((s,p)=>s+p.ships,0)+fleets.filter(f=>f.owner==o).reduce((s,f)=>s+f.n,0)});
-function newGame(){genMap(Date.now()%1e9);fleets=[];orders=new Map();turn=1;state='plan';fx=[];refresh();hud();$('over').classList.remove('show');say('Arrastra desde tu planeta para apuntar.')}
+let G={lv:null,ai:'normal',turns:TURNS};
+const KEY='orbita.campaign.v1';let prog={};try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const saveProg=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+const unlocked=i=>i==0||prog[i-1]>0,starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const hideAll=()=>{for(const id of['intro','levels','brief','over'])$(id).classList.remove('show')},show=id=>{hideAll();$(id).classList.add('show')};
+function reset(){fleets=[];orders=new Map();turn=1;state='plan';fx=[];aim=null;refresh();hud()}
+function newGame(){G={lv:null,ai:'normal',turns:TURNS};genMap(Date.now()%1e9);reset();hideAll();say('Arrastra desde tu planeta para apuntar.')}
+function startLevel(i){const L=LEVELS[i];G={lv:i,ai:L.ai,turns:L.turns};loadLevel(L);reset();state='brief';btns();
+  $('bN').textContent=`Nivel ${i+1} de ${LEVELS.length}`;$('bT').textContent=L.n;$('bP').textContent=L.tip;
+  $('bG').textContent=(L.ai=='off'?`Conquista todos los planetas en ${L.turns} turnos.`:`Elimina a la IA o ten más planetas tras ${L.turns} turnos.`)+` ★★★ en ${L.par} turnos o menos.`;
+  show('brief');say(L.tip)}
+function levelGrid(){const tot=LEVELS.reduce((s,_,i)=>s+(prog[i]||0),0);$('lvP').textContent=`${tot} de ${LEVELS.length*3} estrellas`;
+  $('grid').innerHTML=LEVELS.map((L,i)=>`<button data-i="${i}" class="${prog[i]?'done':''}" ${unlocked(i)?'':'disabled'} aria-label="Nivel ${i+1}: ${L.n}${unlocked(i)?'':' (bloqueado)'}">${i+1}<small>${unlocked(i)?starStr(prog[i]||0):'·'}</small></button>`).join('');show('levels')}
 function go(){
   if(state!='plan')return;
-  const ai=aiOrders();
+  const ai=G.ai=='off'?[]:aiOrders(AI,G.ai);
   for(const[p,o]of orders){const n=Math.min(o.n,p.ships);if(n<1)continue;p.ships-=n;fleets.push(launch(p,o.vx,o.vy,n,ME))}
   for(const o of ai){o.p.ships-=o.n;fleets.push(launch(o.p,o.vx,o.vy,o.n,AI))}
-  orders.clear();state='run';stepI=0;futures=[];say(ai.length?`La IA lanza ${ai.length==1?'una flota':ai.length+' flotas'}.`:'La IA espera.');btns();
+  orders.clear();state='run';stepI=0;futures=[];say(G.ai=='off'?'¡Allá van!':ai.length?`La IA lanza ${ai.length==1?'una flota':ai.length+' flotas'}.`:'La IA espera.');btns();
 }
 function endTurn(){
   for(const p of planets)if(p.owner)p.ships+=p.prod;
   const a=count(ME),b=count(AI);turn++;
   if(!a.pl&&!fleets.some(f=>f.owner==ME))return finish(false,'Te has quedado sin planetas.');
-  if(!b.pl&&!fleets.some(f=>f.owner==AI))return finish(true,'Has barrido a la IA del sistema.');
-  if(turn>TURNS){const w=a.pl!=b.pl?a.pl>b.pl:a.sh>=b.sh;return finish(w,`${a.pl} planetas contra ${b.pl} tras ${TURNS} turnos.`)}
+  if(G.ai=='off'){if(planets.every(p=>p.owner==ME))return finish(true,'Todos los planetas son tuyos.');
+    if(turn>G.turns)return finish(false,'Se acabaron los turnos y quedan planetas por conquistar.')}
+  else{if(!b.pl&&!fleets.some(f=>f.owner==AI))return finish(true,'Has barrido a la IA del sistema.');
+    if(turn>G.turns){const w=a.pl!=b.pl?a.pl>b.pl:a.sh>=b.sh;return finish(w,`${a.pl} planetas contra ${b.pl} tras ${G.turns} turnos.`)}}
   state='plan';refresh();hud();say('Tu turno. Apunta y pulsa Lanzar.');
 }
-function finish(win,txt){state='over';hud();$('oT').textContent=win?'¡Sistema conquistado!':'La IA se queda el sistema';$('oP').textContent=txt;$('over').classList.add('show');btns()}
+function finish(win,txt){state='over';hud();const camp=G.lv!=null,used=turn-1;let st=0;
+  if(camp&&win){const L=LEVELS[G.lv];st=used<=L.par?3:used<=L.par+2?2:1;if(st>(prog[G.lv]||0)){prog[G.lv]=st;saveProg()}}
+  $('oT').textContent=win?(camp?'¡Nivel superado!':'¡Sistema conquistado!'):(G.ai=='off'?'Casi':'La IA se queda el sistema');
+  $('oS').textContent=camp&&win?starStr(st):'';
+  $('oP').textContent=txt+(camp&&win?` Has usado ${used} turnos${st<3?`; ★★★ con ${LEVELS[G.lv].par} o menos`:''}.`:'');
+  const B=[];if(camp){if(win&&G.lv<LEVELS.length-1)B.push(['Siguiente',()=>startLevel(G.lv+1),1]);B.push(['Reintentar',()=>startLevel(G.lv),!win]);B.push(['Niveles',levelGrid])}
+  else B.push(['Otra partida',newGame,1],['Menú',()=>show('intro')]);
+  $('oB').replaceChildren(...B.map(([l,f,pri])=>{const b=document.createElement('button');b.textContent=l;if(pri)b.className='pri';b.onclick=f;return b}));
+  if(camp&&win&&G.lv==LEVELS.length-1)$('oP').textContent+=' ¡Campaña completada!';
+  show('over');btns()}
 function refresh(){futures=fleets.map(f=>({f,t:trace(f)}))}
-function hud(){const a=count(ME),b=count(AI);$('vMe').textContent=a.pl;$('vAi').textContent=b.pl;$('tMe').textContent=`Tú · ${a.sh} naves`;$('tAi').textContent=`IA · ${b.sh} naves`;$('turn').textContent=`Turno ${Math.min(turn,TURNS)} de ${TURNS}`;btns()}
-function btns(){$('go').disabled=state!='plan';$('undo').disabled=state!='plan'||!orders.size;$('go').textContent=orders.size?`Lanzar (${orders.size})`:'Pasar turno'}
+function hud(){const a=count(ME),b=count(AI);$('vMe').textContent=a.pl;$('vAi').textContent=b.pl;$('tMe').textContent=`Tú · ${a.sh} naves`;$('tAi').textContent=`IA · ${b.sh} naves`;$('turn').textContent=(G.lv!=null?`Nivel ${G.lv+1} · ${Math.min(turn,G.turns)}/${G.turns}`:`Turno ${Math.min(turn,G.turns)}/${G.turns}`);if(G.ai=='off')$('tAi').textContent='Sin rival';btns()}
+function btns(){$('go').disabled=state!='plan';$('menu').disabled=state=='run';$('undo').disabled=state!='plan'||!orders.size;$('go').textContent=orders.size?`Lanzar (${orders.size})`:'Pasar turno'}
 const say=t=>$('msg').textContent=t;
 
 // ---------- entrada: tirachinas ----------
@@ -220,7 +279,7 @@ cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);aim={p,x,y,t:null};
 });
 cv.addEventListener('pointermove',e=>{if(!aim)return;const[x,y]=toWorld(e);aim.x=x;aim.y=y;const v=aimVel(aim.p,x,y);aim.v=v;aim.t=v?trace(launch(aim.p,v[0],v[1],0,ME)):null;
-  if(aim.t){const e2=aim.t.end,n=shipsFor(aim.p,frac);say(e2.t=='planet'?(e2.p.owner==ME?`Refuerza tu planeta con ${n} naves.`:`${n} naves contra ${e2.p.ships} de guarnición${e2.p.owner==AI?' (+'+e2.p.prod+'/turno)':''}.`):e2.t=='sun'?'¡Cuidado! Acaba en el sol.':e2.t=='out'?'Se sale del mapa.':'Se queda orbitando 3 turnos y se dispersa.')}});
+  if(aim.t){const e2=aim.t.end,n=shipsFor(aim.p,frac);say(e2.t=='planet'?(e2.p.owner==ME?`Refuerza tu planeta con ${n} naves.`:`${n} naves contra ${e2.p.ships} de guarnición${e2.p.owner==AI?' (+'+e2.p.prod+'/turno)':''}.`):e2.t=='sun'?(e2.s.hole?'¡Cuidado! Acaba en el agujero negro.':'¡Cuidado! Acaba en el sol.'):e2.t=='out'?'Se sale del mapa.':'Se queda orbitando 3 turnos y se dispersa.')}});
 function up(){if(!aim)return;const p=aim.p;
   if(aim.v){orders.set(p,{vx:aim.v[0],vy:aim.v[1],n:shipsFor(p,frac),t:aim.t});say(`Orden lista: ${shipsFor(p,frac)} naves. Pulsa Lanzar cuando acabes.`)}
   else if(orders.has(p)){orders.delete(p);say('Orden quitada.')}
@@ -228,7 +287,9 @@ function up(){if(!aim)return;const p=aim.p;
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{aim=null});
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;frac=+b.dataset.f;for(const x of $('seg').children)x.setAttribute('aria-pressed',x==b)});
 $('undo').onclick=()=>{orders.clear();btns();say('Órdenes borradas.')};
-$('go').onclick=go;$('again').onclick=newGame;$('play').onclick=()=>$('intro').classList.remove('show');
+$('go').onclick=go;$('play').onclick=levelGrid;$('skirm').onclick=newGame;$('back').onclick=()=>show('intro');$('menu').onclick=()=>{if(state!='run')show('intro')};
+$('bGo').onclick=()=>{hideAll();state='plan';btns()};
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)startLevel(+b.dataset.i)});
 
 // ---------- dibujo ----------
 function resize(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;scale=cv.width/W}
@@ -247,7 +308,7 @@ function drawTrace(t,col,strong){
 function draw(now){
   ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#120E22';ctx.fillRect(0,0,W,H);
   for(const[x,y,r,a]of stars){ctx.globalAlpha=a;ctx.fillStyle='#FFF6E9';ctx.fillRect(x,y,r,r)}ctx.globalAlpha=1;
-  for(const s of suns){for(let k=1;k<=4;k++){ctx.strokeStyle='rgba(255,197,61,'+(.09-k*.015)+')';ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,s.r+k*k*9,0,7);ctx.stroke()}
+  for(const s of suns){if(s.hole){drawHole(s,now);continue}for(let k=1;k<=4;k++){ctx.strokeStyle='rgba(255,197,61,'+(.09-k*.015)+')';ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,s.r+k*k*9,0,7);ctx.stroke()}
     const g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,s.r*2.4);g.addColorStop(0,'#FFF6E9');g.addColorStop(.28,'#FFC53D');g.addColorStop(.45,'rgba(255,90,78,.55)');g.addColorStop(1,'rgba(255,90,78,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r*2.4,0,7);ctx.fill()}
   for(const{f,t}of futures)drawTrace(t,COL[f.owner],false);
   for(const[,o]of orders)drawTrace(o.t,COL[ME],false);
@@ -269,12 +330,18 @@ function draw(now){
   fx=fx.filter(e=>e.t<1);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.font='800 11px Inter,sans-serif';ctx.textAlign='left';for(const f of fleets){ctx.fillStyle=COL[f.owner];ctx.fillText(f.n,f.x+8,f.y-8)}
 }
+function drawHole(s,now){
+  for(let k=1;k<=5;k++){ctx.strokeStyle='rgba(108,76,245,'+(.16-k*.025)+')';ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,s.r+k*k*8,0,7);ctx.stroke()}
+  const g=ctx.createRadialGradient(s.x,s.y,s.r*.6,s.x,s.y,s.r*3.2);g.addColorStop(0,'#6C4CF5');g.addColorStop(.25,'rgba(108,76,245,.7)');g.addColorStop(1,'rgba(108,76,245,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r*3.2,0,7);ctx.fill();
+  ctx.strokeStyle='#FFF6E9';ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(s.x,s.y,s.r*2,s.r*.7,(now||0)/1400,0,7);ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}
 function shade(c){return c=='#3DDBB0'?'#1f8f72':'#b8342b'}
 function loop(now){
   if(state=='run'){for(let k=0;k<2&&stepI<STEPS;k++,stepI++)simStep();hud();if(stepI>=STEPS)endTurn()}
   draw(now);requestAnimationFrame(loop);
 }
-window.__orbita={get planets(){return planets},get fleets(){return fleets},aiOrders,go,get state(){return state},get turn(){return turn},simStep,endTurn,setOrders:o=>{orders=o},launch,trace,newGameSeed:s=>{genMap(s);fleets=[];orders=new Map();turn=1;state='plan';refresh();hud()}};
-newGame();resize();requestAnimationFrame(loop);
+window.__orbita={LEVELS,loadLevel,startLevel,get G(){return G},setG:g=>{G=g},get planets(){return planets},get fleets(){return fleets},aiOrders,go,get state(){return state},get turn(){return turn},simStep,endTurn,setOrders:o=>{orders=o},launch,trace,newGameSeed:s=>{genMap(s);fleets=[];orders=new Map();turn=1;state='plan';refresh();hud()}};
+newGame();show('intro');resize();requestAnimationFrame(loop);
 }
 </script></body></html>
